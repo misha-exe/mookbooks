@@ -1,0 +1,1 @@
+{"cleanUrls":true,"rewrites":[{"source":"/api/auth/:p","destination":"/api?a=callback&p=:p"},{"source":"/sign-in","destination":"/signin"},{"source":"/sign-up","destination":"/signup"}]}
