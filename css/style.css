@@ -43,4 +43,31 @@
     #cursor-bar { width: 4px; }
     #cursor-bar.waiting { animation: blink 0.8s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-  
+  .err input, .err textarea, input.err, textarea.err { border: 2px solid #e11d48 !important; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; max-width: 90vw; }
+
+#ob { position: fixed; inset: 0; z-index: 90; background: #171324; color: #fff; overflow-y: auto; transition: opacity .5s; }
+#ob.out { opacity: 0; }
+.ob-inner { max-width: 420px; min-height: 100%; margin: auto; display: flex; flex-direction: column; justify-content: center; gap: 48px; padding: 32px 0; overflow: hidden; }
+#ob h1 { position: relative; align-self: center; font-size: 48px; line-height: 1.12; font-weight: 700; }
+#ob h1 b { color: #ffa573; }
+.ob-line { display: block; overflow: hidden; padding-bottom: 4px; }
+.ob-line > span { display: block; animation: ob-up .7s .35s cubic-bezier(.2,.8,.2,1) both; }
+.ob-line + .ob-line > span { animation-delay: .55s; }
+.ob-star, .ob-arrow { position: absolute; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: fade .5s 1.1s both; }
+.ob-star { width: 24px; left: -26px; top: -6px; stroke: #8583ff; }
+.ob-arrow { width: 28px; right: -8px; top: 100%; stroke: #fff; }
+.ob-row { overflow-x: auto; margin-bottom: 12px; cursor: grab; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.ob-row > div { display: flex; gap: 10px; width: max-content; padding: 0 48px; animation: ob-drift 1.4s .9s ease-out both; }
+.ob-row button { height: 48px; padding: 0 30px; border-radius: 99px; background: #2b243d; font-size: 14px; white-space: nowrap; user-select: none; transition: background .25s, color .25s, transform .15s; }
+.ob-row button:active { transform: scale(.94); }
+.ob-row button[aria-pressed="true"] { color: #171324; font-weight: 600; }
+#ob-go { align-self: center; padding: 14px 56px; border-radius: 99px; background: #fff; color: #171324; font-weight: 600; transition: opacity .25s; }
+#ob-go:disabled { opacity: .3; }
+.fade-in { animation: fade .6s both; }
+@keyframes ob-up { from { transform: translateY(110%); } }
+@keyframes ob-drift { from { transform: translateX(36px); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #ob * { animation: none !important; } }
