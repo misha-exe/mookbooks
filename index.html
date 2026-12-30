@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mookbooks — Digital Library</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index" class="bg-slate-50 text-slate-900">
+
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-xl border-b border-slate-200/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-0 select-none">
+        <span class="text-2xl font-black tracking-tighter">
+          <span class="text-brand-600">Mook</span><span class="text-slate-900">books</span><span class="text-amber-500">.</span>
+        </span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+        <a href="#discover" class="hover:text-brand-600 transition-colors">Discover</a>
+        <a href="#trending" class="hover:text-brand-600 transition-colors">Trending</a>
+        <a href="#categories" class="hover:text-brand-600 transition-colors">Categories</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <button class="hidden sm:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Log in</button>
+        <button class="px-5 py-2 bg-slate-900 text-white text-sm font-semibold rounded-full hover:bg-slate-800 transition-all duration-200 hover:shadow-lg hover:shadow-slate-900/20">
+          Sign in
+        </button>
+      </div>
+    </div>
+  </header>
+  
+  <main id="home">
+  <!-- Hero Section -->
+  <section class="relative pt-32 pb-16 sm:pt-40 sm:pb-24 bg-slate-50 overflow-hidden" id="discover">
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 flex flex-col items-center justify-center">
+      
+      <!-- Stacked animation stage -->
+      <div class="relative w-full h-[120px] sm:h-[160px] lg:h-[200px] flex items-center justify-center">
+        
+        <!-- CORE STAGE -->
+        <div id="core-stage" class="absolute inset-0 flex items-center justify-center z-30">
+          <div class="relative inline-block leading-none">
+            <!-- Clipper -->
+            <div id="core-clipper" style="clip-path: inset(0 0 0 0);">
+              <div id="core-text" class="font-black tracking-tighter flex whitespace-nowrap" style="font-size: clamp(3.5rem, 12vw, 9rem);">
+                <span class="core-char inline-block text-brand-600">M</span>
+                <span class="core-char inline-block text-brand-600">o</span>
+                <span class="core-char inline-block text-brand-600">o</span>
+                <span class="core-char inline-block text-brand-600">k</span>
+                <span class="core-char inline-block text-slate-900">b</span>
+                <span class="core-char inline-block text-slate-900">o</span>
+                <span class="core-char inline-block text-slate-900">o</span>
+                <span class="core-char inline-block text-slate-900">k</span>
+                <span class="core-char inline-block text-slate-900">s</span>
+                <span class="core-char inline-block text-amber-500">.</span>
+              </div>
+            </div>
+            <!-- Cursor -->
+            <div id="cursor-bar" class="waiting absolute top-0 left-0 w-2 sm:w-3 h-full bg-brand-600 origin-left pointer-events-none z-40 rounded-sm"></div>
+          </div>
+        </div>
+
+        <!-- EXPLORE STAGE -->
+        <div id="explore-stage" class="absolute inset-0 flex flex-col items-center justify-center opacity-0 pointer-events-none z-20">
+          <div class="text-center leading-tight" style="font-size: clamp(1.8rem, 6vw, 4rem);">
+            <div class="font-black text-slate-900 tracking-tight">
+              <span class="explore-word inline-block">Explore</span>
+              <span class="explore-word inline-block">the</span>
+              <span class="explore-word inline-block">vast</span>
+            </div>
+            <div class="font-black text-brand-600 tracking-tight mt-1 sm:mt-2">
+              <span class="explore-word inline-block">world</span>
+              <span class="explore-word inline-block">of</span>
+              <span class="explore-word inline-block">books</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Books Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container" id="trending">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-brand-600 font-semibold text-sm tracking-wide uppercase mb-2 block">Curated For You</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Trending Now</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Carousel track -->
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/5690244-M.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-brand-600 transition-colors">The Sleeper Awakes</h3>
+          <p class="text-sm text-slate-500 mb-2">H. G. Wells</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/pg2554.cover.medium.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-brand-600 transition-colors">Crime and Punishment</h3>
+          <p class="text-sm text-slate-500 mb-2">Fyodor Dostoyevsky</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/pg155.cover.medium.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-brand-600 transition-colors">The Moonstone</h3>
+          <p class="text-sm text-slate-500 mb-2">Wilkie Collins</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/9781800606371.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-brand-600 transition-colors">The Turn of the Screw</h3>
+          <p class="text-sm text-slate-500 mb-2">Henry James</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/walter-rodney-how-europe-underdeveloped-africa.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-brand-600 transition-colors">How Europe Underdeveloped Africa</h3>
+          <p class="text-sm text-slate-500 mb-2">Walter Rodney</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Classic Books Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-amber-500 font-semibold text-sm tracking-wide uppercase mb-2 block">Timeless Tales</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Classic Books</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-amber-500 hover:border-amber-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-amber-500 hover:border-amber-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/pg1184.cover.medium.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-amber-600 transition-colors">The Count of Monte Cristo</h3>
+          <p class="text-sm text-slate-500 mb-2">Alexandre Dumas</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/pg120.cover.medium.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-amber-600 transition-colors">Treasure Island</h3>
+          <p class="text-sm text-slate-500 mb-2">Robert Louis Stevenson</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/120415558.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-amber-600 transition-colors">The Three Musketeers</h3>
+          <p class="text-sm text-slate-500 mb-2">Alexandre Dumas</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/pg1661.cover.medium.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-amber-600 transition-colors">The Adventures of Sherlock Holmes</h3>
+          <p class="text-sm text-slate-500 mb-2">Arthur Conan Doyle</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote Section 2 -->
+  <section class="py-16 sm:py-20 bg-brand-50 text-white px-4 animated-quotes-section overflow-hidden">
+    <div class="h-32 sm:h-40 relative flex items-center justify-center w-full max-w-4xl mx-auto">
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“So many books, so little time.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Frank Zappa</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“I read a book one day and my whole life was changed.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Orhan Pamuk</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“A reader lives a thousand lives before he dies.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— George R.R. Martin</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- African Literature Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-emerald-600 font-semibold text-sm tracking-wide uppercase mb-2 block">Voices of the Continent</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">African Literature</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/walter-rodney-how-europe-underdeveloped-africa.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-emerald-600 transition-colors">How Europe Underdeveloped Africa</h3>
+          <p class="text-sm text-slate-500 mb-2">Walter Rodney</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/IMG_20260607_140747.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-emerald-600 transition-colors">A Walk in the Night and Other Stories</h3>
+          <p class="text-sm text-slate-500 mb-2">Alex La Guma</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/IMG_20260607_143024.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-emerald-600 transition-colors">The Enemy Within</h3>
+          <p class="text-sm text-slate-500 mb-2">Steve Jacobs</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/IMG_20260607_143052.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-emerald-600 transition-colors">Idu</h3>
+          <p class="text-sm text-slate-500 mb-2">Flora Nwapa</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote Section 3
+  <section class="py-16 sm:py-20 bg-brand-50 text-slate-900 px-4 animated-quotes-section overflow-hidden">
+    <div class="h-32 sm:h-40 relative flex items-center justify-center w-full max-w-4xl mx-auto">
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“A book is a dream that you hold in your hand.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Neil Gaiman</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Romance Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-rose-500 font-semibold text-sm tracking-wide uppercase mb-2 block">Love & Passion</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Romance</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-rose-500 hover:border-rose-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-rose-500 hover:border-rose-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/IMG_20260607_160401.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-rose-500 transition-colors">The Horn Of My Love</h3>
+          <p class="text-sm text-slate-500 mb-2">Okot p'Bitek</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/IMG_20260607_143052.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-rose-500 transition-colors">Idu</h3>
+          <p class="text-sm text-slate-500 mb-2">Flora Nwapa</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/romeo-and-juliet-320.jpg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-rose-500 transition-colors">Romeo and Juliet</h3>
+          <p class="text-sm text-slate-500 mb-2">William Shakespeare</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/71LSnc-xyCL._AC_UF1000,1000_QL80_FMwebp_.webp" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-rose-500 transition-colors">The Pirate</h3>
+          <p class="text-sm text-slate-500 mb-2">Walter Scott</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote Section 4 -->
+  <section class="py-16 sm:py-20 bg-brand-50 text-white px-4 animated-quotes-section overflow-hidden">
+    <div class="h-32 sm:h-40 relative flex items-center justify-center w-full max-w-4xl mx-auto">
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“If you don’t like to read, you haven’t found the right book.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— J.K. Rowling</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“That’s the thing about books. They let you travel without moving your feet.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Jhumpa Lahiri</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“Once you learn to read, you will be forever free.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Frederick Douglass</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Thrillers Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-indigo-600 font-semibold text-sm tracking-wide uppercase mb-2 block">Mystery & Suspense</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Thrillers</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="assets/img/images (17).jpeg" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-indigo-600 transition-colors">Neighbours: The Story of a Murder</h3>
+          <p class="text-sm text-slate-500 mb-2">Lília Momplé</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover grayscale">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-indigo-600 transition-colors">The Girl on the Train</h3>
+          <p class="text-sm text-slate-500 mb-2">Paula Hawkins</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-indigo-600 transition-colors">The Da Vinci Code</h3>
+          <p class="text-sm text-slate-500 mb-2">Dan Brown</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-indigo-600 transition-colors">The Silent Patient</h3>
+          <p class="text-sm text-slate-500 mb-2">Alex Michaelides</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Textbooks Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-sky-600 font-semibold text-sm tracking-wide uppercase mb-2 block">Academic & Educational</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Textbooks</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-sky-600 hover:border-sky-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-sky-600 hover:border-sky-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-sky-600 transition-colors">Modern Physics</h3>
+          <p class="text-sm text-slate-500 mb-2">Arthur Beiser</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-sky-600 transition-colors">Macroeconomics</h3>
+          <p class="text-sm text-slate-500 mb-2">N. Gregory Mankiw</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-sky-600 transition-colors">Organic Chemistry</h3>
+          <p class="text-sm text-slate-500 mb-2">Paula Y. Bruice</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-sky-600 transition-colors">Psychology 101</h3>
+          <p class="text-sm text-slate-500 mb-2">David G. Myers</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Quote Section 5 -->
+  <section class="py-16 sm:py-20 bg-brand-50 text-slate-900 px-4 animated-quotes-section overflow-hidden">
+    <div class="h-32 sm:h-40 relative flex items-center justify-center w-full max-w-4xl mx-auto">
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“I have always imagined that Paradise will be a kind of library.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Jorge Luis Borges</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“There are worse crimes than burning books. One of them is not reading them.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— Joseph Brodsky</p>
+      </div>
+      <div class="quote-slide absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <p class="text-xl sm:text-2xl md:text-4xl font-serif italic text-center leading-relaxed text-slate-800">“We read to know we’re not alone.”</p>
+        <p class="mt-4 font-medium text-brand-600 tracking-wide uppercase text-xs sm:text-sm">— C.S. Lewis</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kids Section -->
+  <section class="py-16 bg-white overflow-hidden carousel-container">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-purple-500 font-semibold text-sm tracking-wide uppercase mb-2 block">For The Little Ones</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">Kids</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-purple-600 hover:border-purple-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-purple-600 hover:border-purple-300 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="relative">
+      <div class="carousel-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-purple-600 transition-colors">Where the Wild Things Are</h3>
+          <p class="text-sm text-slate-500 mb-2">Maurice Sendak</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-purple-600 transition-colors">The Very Hungry Caterpillar</h3>
+          <p class="text-sm text-slate-500 mb-2">Eric Carle</p>
+        </article>
+        
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-purple-600 transition-colors">Goodnight Moon</h3>
+          <p class="text-sm text-slate-500 mb-2">Margaret Wise Brown</p>
+        </article>
+
+        <article class="group cursor-pointer flex-shrink-0 w-[220px] sm:w-[240px] snap-start">
+          <div class="book-hover relative aspect-[2/3] rounded-xl overflow-hidden bg-slate-200 mb-4">
+            <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Book cover" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <button class="w-full py-2.5 bg-white text-slate-900 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors">Read Preview</button>
+            </div>
+          </div>
+          <h3 class="font-bold text-slate-900 leading-tight mb-1 group-hover:text-purple-600 transition-colors">Charlotte's Web</h3>
+          <p class="text-sm text-slate-500 mb-2">E. B. White</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Horizontal Scroll Section -->
+  <section class="py-20 sm:py-28 bg-slate-50 overflow-hidden carousel-container" id="categories">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-brand-600 font-semibold text-sm tracking-wide uppercase mb-2 block">Browse Collection</span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">Explore by Subject</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="scroll-left w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition-all card-shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="scroll-right w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-brand-600 hover:border-brand-300 transition-all card-shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Carousel Track -->
+    <div class="relative">
+      <div class="carousel-track flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-8 px-4 sm:px-6 lg:px-8 scrollbar-hide" style="scroll-padding-left: max(1rem, calc((100vw - 80rem) / 2 + 1rem));">
+        
+        <!-- Arts -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Arts</h3>
+          <p class="text-xs text-slate-500">4.2k books</p>
+        </div>
+
+        <!-- Animals -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 10.5c-3.5 0-6 2.5-6 5 0 3 2.5 4.5 6 4.5s6-1.5 6-4.5c0-2.5-2.5-5-6-5zM7 7.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM10.5 4.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM18.5 4.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM22 7.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Animals</h3>
+          <p class="text-xs text-slate-500">2.1k books</p>
+        </div>
+
+        <!-- Biography -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 9a3 3 0 11-6 0 3 3 0 016 0zM4.5 19.5a8.983 8.983 0 0115 0" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Biography</h3>
+          <p class="text-xs text-slate-500">8.9k books</p>
+        </div>
+
+        <!-- Books by Language -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3v18" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Languages</h3>
+          <p class="text-xs text-slate-500">14.3k books</p>
+        </div>
+
+        <!-- Business and Finance -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 10.5v6a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25v-6m16.5 0A2.25 2.25 0 0018 8.25h-2.25V6a2.25 2.25 0 00-2.25-2.25H10.5A2.25 2.25 0 008.25 6v2.25H6A2.25 2.25 0 003.75 10.5m16.5 0v-4.5m-16.5 4.5v-4.5m12 0V6a.75.75 0 00-.75-.75h-4.5A.75.75 0 0010.5 6v2.25m7.5 0h-7.5" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Business</h3>
+          <p class="text-xs text-slate-500">11.5k books</p>
+        </div>
+
+        <!-- Children -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M9 10.5h.01M15 10.5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Children</h3>
+          <p class="text-xs text-slate-500">6.2k books</p>
+        </div>
+
+        <!-- Fiction -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Fiction</h3>
+          <p class="text-xs text-slate-500">25.6k books</p>
+        </div>
+
+        <!-- Health and Wellness -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Health</h3>
+          <p class="text-xs text-slate-500">5.4k books</p>
+        </div>
+
+        <!-- History -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11m-12-11v11m4-11v11m4-11v11" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">History</h3>
+          <p class="text-xs text-slate-500">18.1k books</p>
+        </div>
+
+        <!-- Science and Mathematics -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Science</h3>
+          <p class="text-xs text-slate-500">9.8k books</p>
+        </div>
+
+        <!-- Social Sciences -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Sociology</h3>
+          <p class="text-xs text-slate-500">4.1k books</p>
+        </div>
+
+        <!-- Textbooks -->
+        <div class="category-pill snap-start flex-shrink-0 w-44 group cursor-pointer bg-white rounded-2xl p-6 border border-slate-100 hover:border-brand-200 flex flex-col items-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4 group-hover:bg-brand-600 group-hover:text-white transition-colors duration-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-900 mb-1">Textbooks</h3>
+          <p class="text-xs text-slate-500">22.1k books</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / Newsletter Section -->
+  <section class="py-20 sm:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white px-6 py-16 sm:px-16 sm:py-20 text-center card-shadow">
+        
+        <div class="absolute inset-0 opacity-20">
+          <div class="absolute -top-24 -left-24 w-64 h-64 bg-brand-500 rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-amber-500 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">Start Your Reading Journey</h2>
+          <p class="text-slate-300 text-lg mb-8">Join 50,000+ readers who discover their next favorite book with Mookbooks every month.</p>
+          
+          <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="Enter your email" class="flex-1 px-5 py-3.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent backdrop-blur-sm">
+            <button type="submit" class="px-8 py-3.5 bg-white text-slate-900 font-bold rounded-full hover:bg-slate-100 transition-colors">Get Started</button>
+          </form>
+          
+          <p class="text-xs text-slate-500 mt-4">Free forever. No credit card required.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  </main>
+  <div id="view"></div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-50 border-t border-slate-200 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div class="col-span-2 md:col-span-1">
+          <span class="text-xl font-black tracking-tight mb-4 block">
+            <span class="text-brand-600">Mook</span><span class="text-slate-900">books</span><span class="text-amber-500">.</span>
+          </span>
+          <p class="text-sm text-slate-500 leading-relaxed">The modern digital library for curious minds. Discover, read and grow with us.</p>
+        </div>
+        
+        <div>
+          <h4 class="font-bold text-slate-900 mb-4">Discover</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500">
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Collections</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">MookSpaces</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Advanced Search</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="font-bold text-slate-900 mb-4">About</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500">
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Vision</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Blog</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Careers</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="font-bold text-slate-900 mb-4">Legal</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500">
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Terms of Service</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Partner with Us</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="font-bold text-slate-900 mb-4">Support</h4>
+          <ul class="space-y-2.5 text-sm text-slate-500">
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Help Centre</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Editing Guide</a></li>
+            <li><a href="#" class="hover:text-brand-600 transition-colors">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="border-t border-slate-200 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p class="text-sm text-slate-400">&copy; 2026 Mookbooks. All rights reserved.</p>
+        
+        <div class="flex items-center gap-4">
+          <!-- X / Twitter -->
+          <a href="#" class="text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M24 4.557a9.83 9.83 0 01-2.828.775 4.932 4.932 0 002.165-2.724 9.864 9.864 0 01-3.127 1.195 4.916 4.916 0 00-8.384 4.482A13.978 13.978 0 011.671 3.149a4.93 4.93 0 001.523 6.574 4.903 4.903 0 01-2.229-.616v.06a4.923 4.923 0 003.946 4.827 4.896 4.896 0 01-2.224.084 4.926 4.926 0 004.598 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.945 13.945 0 007.548 2.212c9.057 0 14.01-7.506 14.01-14.01 0-.213-.005-.425-.014-.636A10.025 10.025 0 0024 4.557z"/>
+            </svg>
+          </a>
+          <!-- GitHub -->
+          <a href="#" class="text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+<script src="js/home.js"></script>
+<script src="js/books.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
