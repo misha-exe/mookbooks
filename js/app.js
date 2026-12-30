@@ -14,25 +14,22 @@ const bySection={Textbooks:'Textbooks',Kids:"Children's"};
 const extra={'How Europe Underdeveloped Africa':['History'],'A Walk in the Night and Other Stories':['Short Stories'],'Modern Physics':['Science and Mathematics'],'Organic Chemistry':['Science and Mathematics'],Macroeconomics:['Business and Finance'],'Psychology 101':['Social Sciences']};
 const base=new Map(window.BOOKS.map(b=>[b.id,{...b,cats:[...new Set([b.cat,...(extra[b.title]||[])])]}]));
 $$('article',main||document.createElement('div')).forEach(x=>x.dataset.id=slug($('h3',x).textContent));
-const works=()=>get('works',[]);
+let S={me:null,books:[],data:{shelf:[],read:{}},spaces:[]};
+const works=()=>S.books;
 const books=()=>[...works().filter(w=>w.status==='published'),...base.values()];
 const find=id=>books().find(b=>b.id===id)||works().find(w=>w.id===id&&w.owner===me()?.email);
 
-/* Session and per-user data */
-const users=()=>get('users',{});
-const me=()=>users()[get('session')];
-const data=()=>({shelf:[],read:{},spaces:[],...get('data_'+me()?.email,{})});
-const save=d=>set('data_'+me().email,d);
+/* Session and per-user data come from the server */
+const me=()=>S.me;
+const data=()=>S.data;
+const save=d=>{S.data=d;api('data',d,{keepalive:true}).catch(e=>toast(e.message,true))};
 const PAGE=document.body.dataset.page, ID=new URLSearchParams(location.search).get('id')||'';
-const url=h=>{const [r,id]=h.slice(1).split('/');return ['discover','trending','categories'].includes(r)?'index.html#'+r:(r||'index')+'.html'+(id?'?id='+encodeURIComponent(id):'')};
+const url=h=>{const [r,id]=h.slice(1).split('/');return ['discover','trending','categories'].includes(r)?'/#'+r:'/'+({signin:'sign-in',signup:'sign-up'}[r]||r)+(id?'?id='+encodeURIComponent(id):'')};
 const go=h=>{location.href=url(h)};
 const fix=()=>$$('a[href^="#"]').forEach(x=>{const h=x.getAttribute('href');if(h!=='#'||!x.closest('footer'))x.setAttribute('href',url(h))});
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
-const home=()=>me().type==='writer'?'#works':'#library';
-const login=u=>{set('session',u.email);const n=get('next');set('next',null);drawHeader();go(n||home())};
-
-/* Uploaded files live in IndexedDB */
-const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mookbooks',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=no}});
+const home=()=>({writer:'#works',reader:'#library'})[me().type]||'#admin';
+const login=u=>{const n=get('next');set('next',null);go(n||home())};
 
 /* UI pieces */
 const btn='px-5 py-2.5 rounded-full text-sm font-semibold transition-colors ';
@@ -53,9 +50,9 @@ function drawHeader(){
   header.innerHTML=`<a href="${home()}" class="text-base sm:text-xl font-black tracking-tighter"><span class="text-brand-600">Mook</span>books<span class="text-amber-500">.</span></a>
   <nav class="flex gap-2 sm:gap-8 text-[11px] sm:text-sm font-medium">${tabs([['library','My Library'],['shelf','My Bookshelf'],['flipbook','My Flipbook']])}</nav>
   <div class="relative"><button id="avatar" aria-label="Account menu" class="w-9 h-9 rounded-full text-white font-bold ring-2 ring-white shadow" style="background:${colors[u.color]}">${esc(u.first[0].toUpperCase())}</button>
-  <div id="menu" hidden class="absolute right-0 top-12 w-64 bg-white rounded-xl card-shadow overflow-hidden border border-slate-100"><div class="h-1.5 bg-gradient-to-r from-purple-400 via-brand-600 to-emerald-300"></div><div class="p-4 border-b"><p class="font-bold">${esc(u.first+' '+u.last)}</p><p class="text-sm text-slate-500 break-all">${esc(u.email)}</p></div>${['Profile','Notifications','Settings'].map(x=>`<a href="#${x.toLowerCase()}" class="block px-4 py-2.5 text-sm hover:bg-slate-50">${x}</a>`).join('')}<button id="logout" class="block w-full text-left px-4 py-3 text-sm border-t hover:bg-slate-50">Log out</button></div></div>`;
+  <div id="menu" hidden class="absolute right-0 top-12 w-64 bg-white rounded-xl card-shadow overflow-hidden border border-slate-100"><div class="h-1.5 bg-gradient-to-r from-purple-400 via-brand-600 to-emerald-300"></div><div class="p-4 border-b"><p class="font-bold">${esc(u.first+' '+u.last)}</p><p class="text-sm text-slate-500 break-all">${esc(u.email)}</p></div>${['Profile','Notifications','Settings'].map(x=>`<a href="#${x.toLowerCase()}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-slate-50">${icon(x)}${x}</a>`).join('')}<button id="logout" class="flex items-center gap-3 w-full px-4 py-3 text-sm border-t hover:bg-slate-50">${icon('Log out')}Log out</button></div></div>`;
   $('#avatar').onclick=e=>{e.stopPropagation();$('#menu').hidden^=1};
-  $('#logout').onclick=()=>{set('session',null);drawHeader();go('#')};
+  $('#logout').onclick=()=>{api('logout',{}).then(()=>go('#'))};
 }
 
 /* For You feed: ranks unseen books by what the reader opens, lingers on, finishes and saves */
@@ -63,6 +60,7 @@ let watcher;
 function ranked(seen){
   const d=data(),score={};
   books().forEach(b=>{const r=d.read[b.id]||{};const w=(r.opened?1:0)+Math.min((r.secs||0)/60,5)+(r.done?3:0)+(d.shelf.includes(b.id)?2:0);[b.author,...b.cats].forEach(k=>score[k]=(score[k]||0)+w)});
+  (me().interests||[]).forEach(k=>score[k]=(score[k]||0)+3);
   const s=b=>[b.author,...b.cats].reduce((n,k)=>n+(score[k]||0),0);
   return books().filter(b=>!seen.has(b.id)).sort((a,b)=>s(b)-s(a));
 }
@@ -79,10 +77,10 @@ function feed(){
 }
 
 function bookPage(b){
-  const d=me()?data():{shelf:[],read:{}},owner=users()[b.owner];
+  const d=me()?data():{shelf:[],read:{}};
   page('',`<div class="grid md:grid-cols-[260px_1fr] gap-8"><div class="w-48 md:w-full mx-auto">${cover(b)}</div><div><h1 class="text-3xl sm:text-5xl font-black tracking-tight">${esc(b.title)}</h1><p class="text-brand-600 font-semibold mt-2">${esc(b.author)}</p>
   <p class="mt-4 text-slate-600 leading-relaxed">${esc(b.premise||`A ${b.cats[0]} title by ${b.author}. A full premise has not been added yet.`)}</p>
-  <h2 class="font-bold mt-6">About the Author</h2><p class="text-slate-600">${esc(owner?.about||`${b.author} has not added an About section yet.`)}</p>
+  <h2 class="font-bold mt-6">About the Author</h2><p class="text-slate-600">${esc(b.about||`${b.author} has not added an About section yet.`)}</p>
   <div class="flex flex-col gap-3 mt-6 max-w-xs"><button id="start" class="${dark}">${d.read[b.id]?.opened?'Continue Reading':'Start Reading'}</button><button id="add" class="${light}">${d.shelf.includes(b.id)?'On your Bookshelf':'Add to Bookshelf'}</button></div></div></div>
   ${track('See more books from this author',books().filter(x=>x.id!==b.id&&x.author===b.author))}${track('See more books like this',books().filter(x=>x.id!==b.id&&x.cats.some(c=>b.cats.includes(c))))}`);
   const gate=fn=>()=>{if(!me()){set('next','#book/'+b.id);go('#signin')}else fn()};
@@ -93,64 +91,133 @@ function bookPage(b){
 let leave;
 async function reader(b){
   const d=data(),r=d.read[b.id]||={page:0,secs:0};r.opened=true;save(d);
-  const file=b.file?await idb('readonly',s=>s.get(b.id)):null;
+  const file=b.fileUrl?{name:b.fileName||''}:null;
   const isTxt=file&&/\.txt$/i.test(file.name);
-  const text=isTxt?await file.text():b.text;
+  const src=isTxt?b.fileUrl:b.textUrl;
+  const text=src?await (await fetch(src)).text():'';
   const pages=text?text.match(/[\s\S]{1,1500}(\s|$)|[\s\S]{1,1500}/g):file?null:[1,2,3,4,5].map(i=>`Sample page ${i}. The full text of “${b.title}” has not been added yet.`);
   page(esc(b.title),pages?'<article id="pg" class="bg-white rounded-2xl border border-slate-100 p-6 sm:p-10 font-serif text-lg leading-relaxed whitespace-pre-wrap min-h-[50vh]"></article><div class="flex justify-between items-center mt-4"><button id="prev" class="'+light+'">Previous</button><span id="num" class="text-sm text-slate-500"></span><button id="next" class="'+dark+'">Next</button></div>':'<div id="doc"></div>','max-w-3xl');
   let i=pages?Math.min(r.page,pages.length-1):0,t=Date.now();
   const update=fn=>{const d=data();fn(d.read[b.id]);save(d)};
   leave=()=>{const s=(Date.now()-t)/1000;t=Date.now();if(me())update(x=>x.secs+=Math.min(s,600))};
-  if(!pages){const url=URL.createObjectURL(file);$('#doc').innerHTML=(/pdf$/i.test(file.name)?`<iframe src="${url}" class="w-full h-[70vh] mb-4" title="Book"></iframe>`:'<p class="mb-4">This format can’t be shown in the browser yet.</p>')+`<a class="${dark}" href="${url}" download="${esc(file.name)}">Download file</a>`;return}
+  if(!pages){const url=b.fileUrl;$('#doc').innerHTML=(/pdf$/i.test(file.name)?`<iframe src="${url}" class="w-full h-[70vh] mb-4" title="Book"></iframe>`:'<p class="mb-4">This format can’t be shown in the browser yet.</p>')+`<a class="${dark}" href="${url}" download="${esc(file.name)}">Download file</a>`;return}
   const show=()=>{$('#pg').textContent=pages[i];$('#num').textContent=`Page ${i+1} of ${pages.length}`;update(x=>{x.page=i;if(i===pages.length-1)x.done=true})};
   $('#prev').onclick=()=>{if(i){i--;show()}};$('#next').onclick=()=>{if(i<pages.length-1){i++;show()}};show();
 }
 
+const api=async(a,body,opt={})=>{const r=await fetch('/api?a='+a,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),...opt}:{});const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),j);return j};
+const toast=(m,bad)=>{const t=document.createElement('div');t.setAttribute('role','status');t.className='toast '+(bad?'bg-rose-600':'bg-slate-900');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
+const flash=m=>sessionStorage.mb_toast=m;
+function showError(f,e){const m=$('#msg',f);m.textContent=e.message;$$('.err',f).forEach(x=>x.classList.remove('err','shake'));const x=e.field&&f.elements[e.field];if(x){const w=x.closest('label')||x;void w.offsetWidth;w.classList.add('err','shake');x.focus()}}
+const submit=(fn)=>{const f=$('#f');f.noValidate=true;f.onsubmit=async e=>{e.preventDefault();const b=e.submitter;
+  const miss=[...f.elements].find(x=>x.willValidate&&!x.validity.valid);if(miss)return showError(f,{field:miss.name,message:miss.validity.valueMissing?'Please fill in this field.':miss.validationMessage});
+  b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)),b,f)}catch(x){showError(f,x)}b.disabled=false}};
+const eye=off=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${off?'<path d="M4 4l16 16"/>':''}</svg>`;
+const secret=(n,l)=>`<div class="relative">${input(n,l,'password','minlength="8"')}<button type="button" data-eye aria-label="Show password" class="absolute right-3 top-9 text-slate-500">${eye()}</button></div>`;
+const eyes=()=>$$('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('input',b.parentNode),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=eye(show);b.setAttribute('aria-label',show?'Hide password':'Show password')});
+
 function auth(up){
-  const social=`<div class="grid gap-2 mt-5">${['Google','Apple','Facebook'].map(p=>`<button type="button" data-social="${p}" class="${light}">${up?'Sign up':'Sign in'} with ${p}</button>`).join('')}</div>`;
-  const shell=(h,body)=>page(h,`<form id="f" class="space-y-4">${body}<p id="msg" role="alert" class="text-sm text-rose-600"></p></form>`,'max-w-md');
-  const wire=fn=>{$('#f').onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)))};$$('[data-social]').forEach(b=>b.onclick=()=>$('#msg').textContent=`${b.dataset.social} sign-in needs to be connected to a server first. Use email for now.`)};
-  const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].join('.');
-  if(!up){shell('Sign in',input('email','Email','email')+input('pass','Password','password')+`<button class="${dark} w-full">Sign in</button>${social}<p class="text-sm">New here? <a class="text-brand-600 font-semibold" href="#signup">Create an account</a></p>`);
-    return wire(async v=>{const u=users()[v.email.toLowerCase()];u&&u.pass===await hash(v.pass)?login(u):$('#msg').textContent='Email or password is incorrect.'})}
-  const u={},link='<p class="text-sm">Have an account? <a class="text-brand-600 font-semibold" href="#signin">Sign in</a></p>';
-  const one=()=>{shell('Sign up: step 1 of 3',['reader','writer'].map(t=>`<label class="flex gap-3 p-5 rounded-2xl border border-slate-200 bg-white font-semibold"><input type="radio" name="type" value="${t}" required> I’m a ${t==='reader'?'Reader':'Writer'}</label>`).join('')+`<button class="${dark} w-full">Continue</button>${social}${link}`);wire(v=>{u.type=v.type;two()})};
-  const two=()=>{shell('Sign up: step 2 of 3',input('first','First name')+input('last','Last name')+input('email','Email','email')+['pass','confirm'].map((n,i)=>`<div class="relative">${input(n,i?'Confirm password':'Password','password','minlength="8"')}<button type="button" data-eye aria-label="Show password" class="absolute right-3 bottom-3">👁</button></div>`).join('')+`<button class="${dark} w-full">Continue</button>${link}`);
-    $$('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('input',b.parentNode);i.type=i.type==='text'?'password':'text'});
-    wire(async v=>{const email=v.email.toLowerCase();if(v.pass!==v.confirm)return $('#msg').textContent='Passwords don’t match.';if(users()[email])return $('#msg').textContent='That email already has an account.';
-      Object.assign(u,{first:v.first.trim()||'Reader',last:v.last.trim(),email,pass:await hash(v.pass),color:Math.floor(Math.random()*6),about:''});three()})};
-  const three=()=>{const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0');
-    shell('Sign up: step 3 of 3',`<p class="text-sm bg-amber-400/20 rounded-xl p-3">Demo: email sending isn’t connected. Your code is <b>${code}</b>.</p>`+input('code',`6-digit code for ${esc(u.email)}`,'text','inputmode="numeric" maxlength="6"')+`<button class="${dark} w-full">Verify email</button>`);
-    wire(v=>{if(v.code!==code)return $('#msg').textContent='That code doesn’t match.';set('users',{...users(),[u.email]:u});login(u)})};
+  const shell=(h,body,fn)=>{page(h,`<form id="f" class="space-y-4">${body}<p id="msg" role="alert" class="text-sm text-rose-600 text-center"></p></form>`,'max-w-md');submit(fn);eyes()};
+  const alt=(q,h,l)=>`<p class="text-sm text-center">${q} <a class="text-brand-600 font-semibold" href="#${h}">${l}</a></p>`;
+  if(!up){shell('Sign in',input('email','Email','email')+secret('pass','Password')+`<button class="${dark} w-full">Sign in</button>`+['Google','Apple','Facebook'].map(p=>`<button type="button" data-social="${p}" class="${light} w-full flex justify-center items-center gap-2"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/${p.toLowerCase()}.svg" alt="" class="w-4 h-4">Sign in with ${p}</button>`).join('')+alt('New here?','signup','Create an account'),
+    async v=>{const {me}=await api('signin',v);S.me=me;login(me)});
+    $$('[data-social]').forEach(b=>b.onclick=()=>{location.href='/api?a=oauth&p='+b.dataset.social.toLowerCase()});return}
+  const u={},link=alt('Have an account?','signin','Sign in');
+  const one=()=>shell('Sign up: step 1 of 3',['reader','writer'].map(t=>`<label class="flex gap-3 p-5 rounded-2xl border border-slate-200 bg-white font-semibold"><input type="radio" name="type" value="${t}" required> I’m a ${t==='reader'?'Reader':'Writer'}</label>`).join('')+`<button class="${dark} w-full">Continue</button>`+link,v=>{u.type=v.type;two()});
+  const two=()=>shell('Sign up: step 2 of 3',input('first','First name')+input('last','Last name')+input('email','Email','email')+secret('pass','Password')+secret('confirm','Confirm password')+`<button class="${dark} w-full">Continue</button>`+link,
+    async v=>{if(v.pass!==v.confirm)throw {field:'confirm',message:'Passwords don’t match.'};Object.assign(u,v);await api('signup',u);three()});
+  const three=()=>shell('Sign up: step 3 of 3',input('code',`6-digit code sent to ${esc(u.email)}`,'text','inputmode="numeric" maxlength="6"')+`<button class="${dark} w-full">Verify email</button>`,async v=>{const {me}=await api('verify',{email:u.email,code:v.code});S.me=me;go('#onboarding')});
   one();
+}
+
+function editor(id){
+  const w=S.books.find(x=>x.id===id&&x.owner)||{cats:[],status:'draft'};
+  page('Your book',`<form id="f" class="space-y-4">${input('title','Title','text',`value="${esc(w.title)}"`)}
+  <label class="block text-sm">Book cover (JPG, PNG or WebP)${w.img?`<img src="${esc(w.img)}" alt="Current cover" class="w-24 rounded-lg my-2">`:''}<input type="file" name="cover" accept=".jpg,.jpeg,.png,.webp" class="block mt-1"></label>
+  <label class="block text-sm">Publish under<select name="by" class="${field}"><option value="">My account name</option><option value="pen" ${w.pen?'selected':''}>A pen name</option></select></label>
+  <input name="pen" aria-label="Pen name" placeholder="Pen name" value="${esc(w.pen)}" class="${field}" ${w.pen?'':'hidden'}>
+  <label class="block text-sm">Premise<textarea name="premise" required class="${field}">${esc(w.premise)}</textarea></label>
+  <fieldset class="grid grid-cols-2 gap-2 text-sm"><legend class="font-bold mb-2">Categories</legend>${CATS.map(c=>`<label><input type="checkbox" name="cats" value="${esc(c)}" ${w.cats.includes(c)?'checked':''}> ${c}</label>`).join('')}</fieldset>
+  <input name="sub" placeholder="Subcategories, separated by commas" value="${esc(w.sub)}" class="${field}">
+  <label class="block text-sm">Write with Mookbooks<textarea name="text" rows="10" class="${field} font-serif"></textarea></label>
+  <label class="block text-sm">Or upload a file ${w.fileName?`(${esc(w.fileName)})`:''}<input type="file" name="file" accept=".doc,.docx,.pdf,.epub,.txt" class="block mt-1"></label>
+  <div class="flex flex-wrap gap-3"><button value="draft" class="${light}">Save</button><button value="review" class="${light}">Review</button><button value="published" class="${dark}">Publish</button>${w.id?`<button type="button" id="del" class="${btn}text-rose-600">Delete</button>`:''}</div><p id="msg" role="alert" class="text-rose-600 text-sm"></p></form>`,'max-w-2xl');
+  const f=$('#f');
+  f.elements.by.onchange=e=>{const p=f.elements.pen;p.hidden=!e.target.value;if(p.hidden)p.value=''};
+  const save=$$('button[value]',f);
+  if(w.textUrl){save.forEach(b=>b.disabled=true);fetch(w.textUrl,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{f.elements.text.value=t;save.forEach(b=>b.disabled=false)}).catch(()=>toast('Couldn’t load your text. Reload before editing.',true))}
+  const put=async(file,kind)=>{const {key,url,type}=await api('upload',{name:file.name,size:file.size,kind});const r=await fetch(url,{method:'PUT',headers:{'Content-Type':type},body:file});if(!r.ok)throw new Error('Upload failed.');return key};
+  submit(async(v,b)=>{const to=b.value,body={...v,id:w.id,cats:new FormData(f).getAll('cats'),pen:v.by?v.pen.trim():'',status:to==='review'?w.status:to,taken:[...base.keys()],cover:undefined,file:undefined};
+    if(v.by&&!body.pen)throw {field:'pen',message:'Enter your pen name.'};
+    if(!body.cats.length)throw new Error('Choose at least one category.');
+    try{if(v.cover.size)body.coverKey=await put(v.cover,'cover');if(v.file.size){body.fileKey=await put(v.file,'file');body.fileName=v.file.name}
+      const r=await api('saveBook',body);flash(to==='published'?'Book published.':w.id?'Book saved.':'Book created.');go(to==='review'?'#book/'+r.id:'#works')}
+    catch(x){toast('Your book wasn’t saved: '+x.message,true);throw x}});
+  if(w.id)$('#del').onclick=async()=>{if(!confirm('Delete this book permanently?'))return;try{await api('deleteBook',{id:w.id});flash('Book deleted.');go('#works')}catch(x){toast(x.message,true)}};
+}
+
+function onboarding(){
+  // row by row, so that every category appears; a few repeat to fill the edges
+  const rows=[['Arts','Science and Mathematics','History'],['Biography','Fiction',"Children's"],['History','Business and Finance','Short Stories'],['Social Sciences','Textbooks','Arts'],['Fiction','Health & Wellness','Biography']];
+  const picked=new Set(),colors=['#a7f3c0','#f5b330','#8583ff','#fda4af','#7dd3fc'];
+  view.innerHTML=`<div id="ob" role="dialog" aria-label="Choose your interests"><div class="ob-inner">
+  <h1><svg class="ob-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 5 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/></svg><span class="ob-line"><span>Choose</span></span><span class="ob-line"><span>your <b>goals!</b></span></span><svg class="ob-arrow" viewBox="0 0 30 50" aria-hidden="true"><path d="M20 2C26 18 16 30 10 24s10-10 10 4S12 42 6 46m0-8v9h9"/></svg></h1>
+  <div>${rows.map(r=>`<div class="ob-row scrollbar-hide"><div>${r.map(c=>`<button type="button" aria-pressed="false" data-c="${esc(c)}">${c}</button>`).join('')}</div></div>`).join('')}</div>
+  <button id="ob-go" disabled>Continue</button></div></div>`;
+  document.body.style.overflow='hidden';
+  $$('.ob-row').forEach((row,i)=>{row.scrollLeft=(row.scrollWidth-row.clientWidth)/2+(i%2?18:-18);
+    let x=null,moved=0;row.onpointerdown=e=>{moved=0;if(e.pointerType==='mouse')x=e.clientX};
+    row.onpointermove=e=>{if(x!==null&&e.buttons){row.scrollLeft-=e.clientX-x;moved+=Math.abs(e.clientX-x);x=e.clientX}};
+    row.onpointerup=row.onpointerleave=()=>x=null;row.addEventListener('click',e=>{if(moved>6)e.stopPropagation()},true)});
+  let n=0;
+  $$('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,on=!picked.has(c),color=colors[n++%colors.length];on?picked.add(c):picked.delete(c);
+    $$('[data-c]').filter(x=>x.dataset.c===c).forEach(x=>{x.setAttribute('aria-pressed',on);x.style.background=on?color:''});$('#ob-go').disabled=!picked.size});
+  $('#ob-go').onclick=async()=>{try{await api('interests',{list:[...picked]});$('#ob').classList.add('out');sessionStorage.mb_fade=1;const next=get('next');set('next',null);setTimeout(()=>go(next||home()),500)}catch(x){toast(x.message,true)}};
+}
+
+function icon(n){const d={Profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',Notifications:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8m4 11h4"/>',Settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/>','Log out':'<path d="M10 4H5v16h5m4-12 4 4-4 4m4-4H9"/>'};
+  return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-brand-600" aria-hidden="true">${d[n]}</svg>`}
+
+function connected(){
+  const u=me();
+  view.firstElementChild.insertAdjacentHTML('beforeend',`<section class="mt-10"><h2 class="text-xl font-bold">Connected social accounts</h2><p class="text-sm text-slate-500 mb-4">Connect an account for a simple and secure login.</p>${['Google','Apple','Facebook'].map(p=>{const k=p.toLowerCase(),on=u.social?.[k];return `<div class="flex items-center justify-between bg-white border border-slate-100 rounded-xl p-3 mb-2"><span class="flex items-center gap-3"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13/icons/${k}.svg" alt="" class="w-5 h-5">${p}</span><button type="button" data-link="${k}" data-on="${on?1:''}" class="${on?light:dark}">${on?'Disconnect':'Connect'}</button></div>`}).join('')}</section>`);
+  $$('[data-link]').forEach(b=>b.onclick=async()=>{const p=b.dataset.link;if(!b.dataset.on){location.href='/api?a=oauth&p='+p;return}
+    try{await api('unlink',{p});flash('Account disconnected.');go('#profile')}catch(x){toast(x.message,true)}});
+}
+
+function notifications(){
+  const u=me(),p={book:true,newBooks:true,weekly:true,marketing:false,...u.prefs};
+  const list=[...(u.type==='writer'?[['book','My Book is created/updated']]:[]),['newBooks','New books alert'],['weekly','Weekly stats report'],['marketing','Marketing emails']];
+  page('Notifications',`<p class="text-slate-500 mb-6">Manage the messages you’d like to receive from Mookbooks. Please note that we may send you important information about your account outside of your preferred settings.</p><form id="f" class="space-y-3">${list.map(([k,l])=>`<label class="flex items-center gap-3"><input type="checkbox" name="${k}" class="w-4 h-4 accent-indigo-600" ${p[k]?'checked':''}> ${l}</label>`).join('')}<button class="${dark}">Save changes</button><p id="msg" class="text-sm text-rose-600"></p></form>`,'max-w-lg');
+  submit(async(v,b,f)=>{const prefs={...p};list.forEach(([k])=>prefs[k]=f.elements[k].checked);await api('prefs',prefs);S.me.prefs=prefs;toast('Notification settings saved.')});
+}
+
+function popup(html){const d=document.createElement('dialog');d.className='rounded-2xl p-6 w-[90vw] max-w-sm card-shadow backdrop:bg-slate-900/60';d.innerHTML=html;view.append(d);d.showModal();return d}
+
+function settings(){
+  page('Security settings',`<h2 class="font-bold mb-3">Reset password</h2><form id="f" class="space-y-4">${secret('current','Current password')+secret('pass','New password')+secret('confirm','Confirm new password')}<button class="${dark}">Reset password</button><p id="msg" role="alert" class="text-sm text-rose-600"></p></form>${me().type==='superadmin'?'':`<div class="border-t mt-10 pt-6 text-left"><button id="kill" class="${btn}bg-rose-600 text-white">Delete my account</button></div>`}`,'max-w-lg');
+  submit(async(v,b,f)=>{await api('password',v);f.reset();toast('Password changed.')});eyes();
+  const k=$('#kill');if(!k)return;
+  k.onclick=()=>{const d=popup(`<h2 class="text-xl font-black mb-2">Delete your account?</h2><p class="text-sm text-slate-600 mb-4">This permanently removes your account, reading history${me().type==='writer'?' and all your books':''}. Type <b>DELETE MY ACCOUNT</b> to confirm.</p><input id="phrase" aria-label="Confirmation phrase" class="${field} mb-4" autocomplete="off"><div class="flex gap-3 justify-end"><button id="no" class="${light}">Cancel</button><button id="yes" class="${btn}bg-rose-600 text-white disabled:opacity-40" disabled>Delete</button></div>`);
+    d.onclose=()=>d.remove();$('#no',d).onclick=()=>d.close();$('#phrase',d).oninput=e=>$('#yes',d).disabled=e.target.value!=='DELETE MY ACCOUNT';
+    $('#yes',d).onclick=async e=>{e.target.disabled=true;try{await api('deleteAccount',{confirm:$('#phrase',d).value});d.close();
+      const ok=popup(`<div class="text-center"><h2 class="text-xl font-black mb-2">Account deleted</h2><p class="text-sm text-slate-600 mb-4">Your account has been permanently deleted.</p><button id="done" class="${dark}">OK</button></div>`);
+      ok.onclose=()=>{location.href='/'};$('#done',ok).onclick=()=>ok.close()}catch(x){toast(x.message,true);e.target.disabled=false}}};
+}
+
+async function admin(){
+  if(!['superadmin','volunteer'].includes(me().type))return go(home());
+  const boss=me().type==='superadmin',row=(a,b,k,v)=>`<div class="flex justify-between gap-3 bg-white border rounded-xl p-3 mb-2 text-sm"><span class="break-all">${esc(a)} · ${esc(b)}</span><button class="text-rose-600" data-${k}="${esc(v)}">Delete</button></div>`;
+  const users=boss?(await api('users',{})).users:[];
+  page('Administration',(boss?`<h2 class="font-bold mb-3">Add a volunteer</h2><form id="f" class="space-y-3 mb-8">${input('first','Name')+input('email','Email','email')+secret('pass','Temporary password')}<button class="${dark}">Add volunteer</button><p id="msg" class="text-rose-600 text-sm"></p></form><h2 class="font-bold mb-3">Users</h2>${users.map(u=>row(u.email,u.type,'user',u.email)).join('')}`:'')+`<h2 class="font-bold my-3">Published books</h2>${S.books.map(b=>row(b.title,b.author,'book',b.id)).join('')||'<p>None yet.</p>'}`,'max-w-3xl');
+  if(boss){submit(async v=>{await api('addVolunteer',v);flash('Volunteer added.');go('#admin')});eyes()}
+  $$('[data-user],[data-book]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete permanently?'))return;try{b.dataset.user?await api('removeUser',{email:b.dataset.user}):await api('deleteBook',{id:b.dataset.book});flash('Deleted.');go('#admin')}catch(x){toast(x.message,true)}});
 }
 
 function myWorks(){
   const mine=works().filter(w=>w.owner===me().email);
   page('My Works',(mine.length?`<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-6">${mine.map(w=>`<div>${card(w,'')}<p class="text-xs my-2">${w.status}</p><a class="text-sm font-semibold text-brand-600" href="#edit/${w.id}">Edit</a></div>`).join('')}</div>`:'<div class="h-[50vh] flex items-center justify-center text-slate-500">You have no works yet.</div>')+'<a href="#edit/new" aria-label="Add a work" class="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-brand-600 text-white text-3xl flex items-center justify-center card-shadow">+</a>');
 }
-function editor(id){
-  const u=me(),w=works().find(x=>x.id===id&&x.owner===u.email)||{id:'w'+Date.now(),cats:[],owner:u.email,status:'draft'};
-  page('Your book',`<form id="f" class="space-y-4">${input('title','Title','text',`value="${esc(w.title)}"`)}
-  <label class="block text-sm">Publish under<select name="by" class="${field}"><option value="">My account name</option><option value="pen" ${w.pen?'selected':''}>A pen name</option></select></label>
-  <input name="pen" placeholder="Pen name (if chosen)" value="${esc(w.pen)}" class="${field}">
-  <label class="block text-sm">Premise<textarea name="premise" required class="${field}">${esc(w.premise)}</textarea></label>
-  <fieldset class="grid grid-cols-2 gap-2 text-sm"><legend class="font-bold mb-2">Categories</legend>${CATS.map(c=>`<label><input type="checkbox" name="cats" value="${esc(c)}" ${w.cats.includes(c)?'checked':''}> ${c}</label>`).join('')}</fieldset>
-  <input name="sub" placeholder="Subcategories, separated by commas" value="${esc(w.sub)}" class="${field}">
-  <label class="block text-sm">Write with Mookbooks<textarea name="text" rows="10" class="${field} font-serif">${esc(w.text)}</textarea></label>
-  <label class="block text-sm">Or upload a file ${w.file?'(one is attached)':''}<input type="file" name="upload" accept=".doc,.docx,.pdf,.epub,.txt" class="block mt-1"></label>
-  <div class="flex flex-wrap gap-3"><button value="draft" class="${light}">Save</button><button value="review" class="${light}">Review</button><button value="published" class="${dark}">Publish</button></div><p id="msg" role="alert" class="text-rose-600 text-sm"></p></form>`,'max-w-2xl');
-  $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),to=e.submitter.value,file=f.get('upload'),cats=f.getAll('cats');
-    const text=f.get('text').trim(),pen=f.get('by')?f.get('pen').trim():'';
-    const fail=m=>$('#msg').textContent=m;
-    if(f.get('by')&&!pen)return fail('Enter your pen name.');
-    if(!cats.length)return fail('Choose at least one category.');
-    if(to==='published'&&!text&&!file.size&&!w.file)return fail('Write the book or upload a file first.');
-    if(file.size){await idb('readwrite',s=>s.put(file,w.id));w.file=true;}
-    Object.assign(w,{title:f.get('title'),premise:f.get('premise'),sub:f.get('sub'),cats,pen,author:pen||u.first+' '+u.last,text,status:to==='review'?w.status:to});
-    set('works',[w,...works().filter(x=>x.id!==w.id)]);go(to==='review'?'#book/'+w.id:'#works')};
-}
-
 const INFO={
 vision:['Our vision',['Mookbooks is a free online library uploaded and maintained by a community of volunteers, known as Mookies, through open collaboration.','It is hosted by the Mookie Society, a Nigerian-Sierra Leonean nonprofit funded mainly by donations from readers, and caters mostly to African readers.','Its large catalog of books, academic materials and reading resources, including classics and scanned editions, can be borrowed or read online.']],
 privacy:['Privacy Policy',['We collect your name, email address, account type and reading activity to run your account and recommend books.','We do not sell personal information. You can ask us to correct or delete your data at any time.']],
@@ -168,6 +235,9 @@ function route(){
   leave?.();leave=null;watcher?.disconnect();
   const r=PAGE==='index'?'':PAGE,arg=ID,u=me();
   if(u)drawHeader();
+  if(r==='admin'&&u)return admin();
+  if(r==='onboarding'&&u)return u.interests?go(home()):onboarding();
+  if(sessionStorage.mb_fade){sessionStorage.removeItem('mb_fade');view.classList.add('fade-in')}
   const isHome=PAGE==='index'&&!u;
   if(main)main.hidden=!isHome;view.innerHTML='';
   if(isHome){window.startHero?.();drawNew();if(location.hash)$(location.hash)?.scrollIntoView();return}
@@ -184,22 +254,22 @@ function route(){
   if(r==='mookspaces')return page('MookSpaces',`<p class="text-slate-600 mb-6 leading-relaxed">MookSpaces is our community, where editors, readers and writers create spaces to talk about books and about Mookbooks.</p><a href="#spaces" class="${dark}">Go to MookSpaces</a>`,'max-w-3xl');
   if(!u){set('next','#'+PAGE+(ID?'/'+ID:''));return go('#signin')}
   if(r==='read'&&find(arg))return reader(find(arg));
-  if(r==='spaces'){const all=get('spaces',[]);page('Spaces',`<form id="f" class="flex gap-2 mb-6">${`<input name="n" required placeholder="Name your space" class="${field}">`}<button class="${dark}">Create</button></form>${all.map(s=>`<div class="bg-white p-4 rounded-xl border mb-3"><b>${esc(s.n)}</b><p class="text-sm text-slate-500">Started by ${esc(s.by)}</p></div>`).join('')||'<p class="text-slate-500">No spaces yet. Create the first one.</p>'}`,'max-w-3xl');
-    $('#f').onsubmit=e=>{e.preventDefault();set('spaces',[{n:e.target.n.value,by:u.first},...all]);route()};return}
+  if(r==='spaces'){const all=S.spaces;page('Spaces',`<form id="f" class="flex gap-2 mb-6">${`<input name="n" required placeholder="Name your space" class="${field}">`}<button class="${dark}">Create</button></form>${all.map(s=>`<div class="bg-white p-4 rounded-xl border mb-3"><b>${esc(s.n)}</b><p class="text-sm text-slate-500">Started by ${esc(s.by)}</p></div>`).join('')||'<p class="text-slate-500">No spaces yet. Create the first one.</p>'}`,'max-w-3xl');
+    $('#f').onsubmit=e=>{e.preventDefault();api('space',{n:e.target.n.value}).then(()=>{flash('Space created.');go('#spaces')})};return}
   if(r==='shelf')return page('My Bookshelf',grid(data().shelf.map(find).filter(Boolean),'Books you add from their preview pages appear here.'));
   if(r==='flipbook')return page('My Flipbook',grid(Object.keys(data().read).map(find).filter(Boolean),'Books you start reading appear here so you can flip back into them.'));
   if(r==='works'&&u.type==='writer')return myWorks();
   if(r==='edit'&&u.type==='writer')return editor(arg);
   if(r==='profile'){page('Profile',`<form id="f" class="space-y-4">${input('first','First name','text',`value="${esc(u.first)}"`)}${input('last','Last name','text',`value="${esc(u.last)}"`)}${u.type==='writer'?`<label class="block text-sm">About (shown on your books)<textarea name="about" rows="5" class="${field}">${esc(u.about)}</textarea></label>`:''}<button class="${dark}">Save changes</button></form>`,'max-w-lg');
-    $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));v.first=v.first.trim()||u.first;set('users',{...users(),[u.email]:{...u,...v}});route()};return}
-  if(r==='notifications')return page('Notifications','<p class="text-slate-500">You have no notifications.</p>');
-  if(r==='settings'){page('Settings',`<label class="flex gap-3"><input id="mail" type="checkbox" ${u.mail?'checked':''}> Email me about new books</label>`);$('#mail').onchange=e=>set('users',{...users(),[u.email]:{...u,mail:e.target.checked}});return}
+    $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));v.first=v.first.trim()||u.first;api('profile',v).then(()=>{flash('Profile saved.');go('#profile')}).catch(x=>toast(x.message,true))};connected();return}
+  if(r==='notifications')return notifications();
+  if(r==='settings')return settings();
   go(home());
 }
 
 /* Home page additions */
 function drawNew(){
-  $('#new')?.remove();const w=books().filter(b=>b.owner);
+  $('#new')?.remove();const w=books().filter(b=>b.status);
   if(w.length)$('#trending').insertAdjacentHTML('beforebegin',`<div id="new" class="max-w-7xl mx-auto px-4 pb-10">${track('New from our writers',w)}</div>`);
 }
 if(main){
@@ -216,7 +286,11 @@ document.addEventListener('click',e=>{
   if($('#menu')&&!e.target.closest('#avatar'))$('#menu').hidden=true;
 });
 addEventListener('pagehide',()=>leave?.());
-drawHeader();fix();route();
+['works','users','session','data_','spaces'].forEach(k=>Object.keys(localStorage).filter(x=>x.startsWith('mb_'+k)).forEach(x=>localStorage.removeItem(x)));
+api('state').then(s=>{S=s}).catch(()=>toast('Couldn’t reach the server.',true)).finally(()=>{drawHeader();fix();route();
+  const soc={off:'That sign-in option isn’t set up yet.',failed:'Social sign-in didn’t work. Try again.',taken:'That account is already connected.',linked:'Account connected.',nolink:'Sign in with email first, then connect this account in Profile.'}[new URLSearchParams(location.search).get('social')];
+  if(soc){toast(soc);history.replaceState(null,'',location.pathname)}
+  if(sessionStorage.mb_toast){toast(sessionStorage.mb_toast);sessionStorage.removeItem('mb_toast')}});
 })();
   });
   
